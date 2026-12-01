@@ -1,4 +1,8 @@
-﻿namespace Roguelike.Core;
+﻿using Roguelike.Core.Entities;
+using Roguelike.Core.Items;
+using Roguelike.Core.World;
+
+namespace Roguelike.Core.Root;
 
 public interface IBoardPrinter
 {
@@ -7,8 +11,8 @@ public interface IBoardPrinter
         Player player,
         Enemy enemy,
         Item healingGourd,
-        ActionLog log,
-        Item weapon
+        Item weapon,
+        ActionLog log
     );
     void PrintGameOver();
 }

@@ -1,4 +1,6 @@
-﻿namespace Roguelike.Core;
+﻿using Roguelike.Core.World;
+
+namespace Roguelike.Core.Root;
 
 public interface IInputReader
 {

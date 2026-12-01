@@ -1,4 +1,7 @@
-﻿namespace Roguelike.CLI;
+﻿using Roguelike.Core.Root;
+using Roguelike.Core.World;
+
+namespace Roguelike.CLI;
 
 using Core;
 

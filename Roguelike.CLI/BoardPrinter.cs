@@ -1,5 +1,9 @@
 ﻿using System.Text;
 using Roguelike.Core;
+using Roguelike.Core.Entities;
+using Roguelike.Core.Items;
+using Roguelike.Core.Root;
+using Roguelike.Core.World;
 
 namespace Roguelike.CLI;
 
@@ -10,8 +14,8 @@ public class BoardPrinter : IBoardPrinter
         Player player,
         Enemy enemy,
         Item healingGourd,
-        ActionLog log,
-        Item weapon
+        Item weapon,
+        ActionLog log
     )
     {
         Console.OutputEncoding = Encoding.UTF8;
@@ -30,9 +34,9 @@ public class BoardPrinter : IBoardPrinter
                     Console.Write(ChooseSymbol(Cell.Player));
                     Console.ForegroundColor = ConsoleColor.White;
                 }
-                else if (enemy.Position == isHere && !enemy.IsDead())
+                else if (enemy.Position == isHere && !enemy.IsDead)
                 {
-                    Console.Write(ChooseSymbol(enemy.Name));
+                    Console.Write(ChooseSymbol(enemy.Type));
                 }
                 else if (healingGourd.Position == isHere && !healingGourd.PickedUp)
                 {
