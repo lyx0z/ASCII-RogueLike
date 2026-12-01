@@ -3,8 +3,6 @@ using Roguelike.Core.World;
 
 namespace Roguelike.CLI;
 
-using Core;
-
 public class ConsoleInputReader : IInputReader
 {
     public Direction ReadDirection(Direction currentDirection)
