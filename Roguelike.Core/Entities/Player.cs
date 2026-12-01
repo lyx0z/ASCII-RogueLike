@@ -2,9 +2,10 @@
 
 namespace Roguelike.Core;
 
-public class Player(Position startPosition) : Persona(Cell.Player, startPosition, MaxHp, 5)
+public class Player(Position startPosition) : Character(Cell.Player, startPosition, MaxHp, BaseAttack)
 {
     private const int MaxHp = 30;
+    private const int BaseAttack = 5;
 
     public Position NextPos(Direction direction) =>
         direction switch

@@ -2,7 +2,7 @@
 
 namespace Roguelike.Core;
 
-public abstract class Persona(Cell type, Position position, int hp, int attack)
+public abstract class Character(Cell type, Position position, int hp, int attack)
     : Entity(type, position)
 {
     public int Hp { get; protected set; } = hp;
@@ -11,5 +11,5 @@ public abstract class Persona(Cell type, Position position, int hp, int attack)
 
     private void TakeDamage(int amount) => Hp -= amount;
 
-    public void DealDamage(Persona target) => target.TakeDamage(Attack);
+    public void DealDamage(Character target) => target.TakeDamage(Attack);
 }

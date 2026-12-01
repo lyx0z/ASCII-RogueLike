@@ -3,4 +3,4 @@
 namespace Roguelike.Core.Entities;
 
 public class Enemy(Cell type, Position startPosition, int hp, int attack)
-    : Persona(type, startPosition, hp, attack);
+    : Character(type, startPosition, hp, attack);

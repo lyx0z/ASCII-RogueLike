@@ -39,8 +39,9 @@ public class BoardPrinter : IBoardPrinter
         PrintLog(log);
     }
 
-    private static string ChooseSymbol(Cell cell) =>
-        cell switch
+    private static string ChooseSymbol(Cell cell)
+    {
+        var chosenCell = cell switch
         {
             Cell.Wall => "＃",
             Cell.Floor => "・",
@@ -52,15 +53,20 @@ public class BoardPrinter : IBoardPrinter
             Cell.Sai => "Ψ ",
             _ => "？",
         };
+        return chosenCell;
+    }
 
-    private static ConsoleColor ChooseColor(Cell cell) =>
-        cell switch
+    private static ConsoleColor ChooseColor(Cell cell)
+    {
+        var chosenColor = cell switch
         {
             Cell.Player => ConsoleColor.DarkRed,
             Cell.HealingGourd => ConsoleColor.Green,
             Cell.Katana or Cell.Naginata or Cell.Sai => ConsoleColor.Red,
             _ => ConsoleColor.White,
         };
+        return chosenColor;
+    }
 
     private static void PrintStats(Player player)
     {
