@@ -1,7 +1,5 @@
 ﻿using System.Text;
 using Roguelike.Core;
-using Roguelike.Core.Entities;
-using Roguelike.Core.Items;
 using Roguelike.Core.Root;
 using Roguelike.Core.World;
 
@@ -9,14 +7,7 @@ namespace Roguelike.CLI;
 
 public class BoardPrinter : IBoardPrinter
 {
-    public void Print(
-        Cell[,] board,
-        Player player,
-        Enemy enemy,
-        Item healingGourd,
-        Item weapon,
-        ActionLog log
-    )
+    public void Print(Cell[,] board, Player player, List<Entity> entities, ActionLog log)
     {
         Console.OutputEncoding = Encoding.UTF8;
         Console.Clear();
@@ -29,17 +20,9 @@ public class BoardPrinter : IBoardPrinter
                 var here = new Position(row, col);
                 var cell = board[row, col];
 
-                if (weapon.Position == here && !weapon.PickedUp)
+                foreach (var entity in entities.Where(entity => entity.Position == here))
                 {
-                    cell = weapon.Type;
-                }
-                if (healingGourd.Position == here && !healingGourd.PickedUp)
-                {
-                    cell = healingGourd.Type;
-                }
-                if (enemy.Position == here && !enemy.IsDead)
-                {
-                    cell = enemy.Type;
+                    cell = entity.Type;
                 }
                 if (player.Position == here)
                 {

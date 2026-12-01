@@ -1,4 +1,5 @@
-﻿using Roguelike.Core.Entities;
+﻿using System.Text;
+using Roguelike.Core.Entities;
 using Roguelike.Core.Items;
 using Roguelike.Core.World;
 
@@ -17,6 +18,7 @@ public class Game
     private readonly Random random = new();
     private Weapon weapon = null!;
     private List<Item> itemList = null!;
+    private List<Entity> entities = [];
     private readonly ActionLog log = new();
 
     public Game(IBoardPrinter boardPrinter, IInputReader inputReader)
@@ -38,13 +40,14 @@ public class Game
         weapon = Weapon.PickRandomWeapon(PickFreeCell());
         itemList.Add(weapon);
         log.Clear();
+        entities = [weapon, yurei, potion];
     }
 
     public void Start()
     {
         while (running)
         {
-            boardPrinter.Print(board.board, player, yurei, potion, weapon, log);
+            boardPrinter.Print(board.board, player, entities, log);
 
             if (player.IsDead)
             {
@@ -58,6 +61,10 @@ public class Game
             if (!yurei.IsDead && nextPosition == yurei.Position)
             {
                 Fight();
+                if (yurei.IsDead)
+                {
+                    entities.Remove(yurei);
+                }
             }
             else if (board.board[nextPosition.Row, nextPosition.Col] != Cell.Wall)
             {
@@ -103,8 +110,14 @@ public class Game
 
     private void PickUpItem()
     {
-        var item = itemList.SingleOrDefault(i => i.Position == player.Position && !i.PickedUp);
-        item?.PickUp(player, log);
+        var item = itemList.SingleOrDefault(i => i.Position == player.Position);
+        if (item == null)
+        {
+            return;
+        }
+        item.PickUp(player, log);
+        itemList.Remove(item);
+        entities.Remove(item);
     }
 
     private void Fight()

@@ -5,11 +5,8 @@ namespace Roguelike.Core.Items;
 
 public abstract class Item(Cell type, Position position) : Entity(type, position)
 {
-    public bool PickedUp { get; private set; }
-
     public void PickUp(Player player, ActionLog log)
     {
-        PickedUp = true;
         ApplyBonus(player, log);
     }
 
