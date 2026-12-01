@@ -26,34 +26,28 @@ public class BoardPrinter : IBoardPrinter
         {
             for (var col = 0; col < board.GetLength(1); col++)
             {
-                var isHere = new Position(row, col);
+                var here = new Position(row, col);
+                var cell = board[row, col];
 
-                if (player.Position == isHere)
+                if (weapon.Position == here && !weapon.PickedUp)
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkRed;
-                    Console.Write(ChooseSymbol(Cell.Player));
-                    Console.ForegroundColor = ConsoleColor.White;
+                    cell = weapon.Type;
                 }
-                else if (enemy.Position == isHere && !enemy.IsDead)
+                if (healingGourd.Position == here && !healingGourd.PickedUp)
                 {
-                    Console.Write(ChooseSymbol(enemy.Type));
+                    cell = healingGourd.Type;
                 }
-                else if (healingGourd.Position == isHere && !healingGourd.PickedUp)
+                if (enemy.Position == here && !enemy.IsDead)
                 {
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.Write(ChooseSymbol(healingGourd.Type));
-                    Console.ForegroundColor = ConsoleColor.White;
+                    cell = enemy.Type;
                 }
-                else if (weapon.Position == isHere && !weapon.PickedUp)
+                if (player.Position == here)
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkRed;
-                    Console.Write(ChooseSymbol(weapon.Type));
-                    Console.ForegroundColor = ConsoleColor.White;
+                    cell = Cell.Player;
                 }
-                else
-                {
-                    Console.Write(ChooseSymbol(board[row, col]));
-                }
+
+                Console.ForegroundColor = ChooseColor(cell);
+                Console.Write(ChooseSymbol(cell));
             }
 
             Console.WriteLine();
@@ -74,6 +68,15 @@ public class BoardPrinter : IBoardPrinter
             Cell.Naginata => "↿ ",
             Cell.Sai => "Ψ ",
             _ => "？",
+        };
+
+    private static ConsoleColor ChooseColor(Cell cell) =>
+        cell switch
+        {
+            Cell.Player => ConsoleColor.DarkRed,
+            Cell.HealingGourd => ConsoleColor.Green,
+            Cell.Katana or Cell.Naginata or Cell.Sai => ConsoleColor.Red,
+            _ => ConsoleColor.White,
         };
 
     private static void PrintStats(Player player)
