@@ -17,7 +17,7 @@ public class Game
     private HealingPotion potion = null!;
     private readonly Random random = new();
     private Weapon weapon = null!;
-    private List<Item> itemList = null!;
+    private List<Item> itemList = [];
     private List<Entity> entities = [];
     private readonly ActionLog log = new();
 
@@ -31,14 +31,12 @@ public class Game
     private void NewGame()
     {
         board = new Board();
-        itemList = [];
+        itemList = [potion, weapon];
         player = new Player(PickFreeCell());
         yurei = new Enemy(Cell.Yurei, PickFreeCell(), 11, 4);
         direction = default;
         potion = new HealingPotion(PickFreeCell(), 10);
-        itemList.Add(potion);
-        weapon = Weapon.PickRandomWeapon(PickFreeCell());
-        itemList.Add(weapon);
+        weapon = Weapon.CreateRandomWeapon(PickFreeCell());
         log.Clear();
         entities = [weapon, yurei, potion];
     }

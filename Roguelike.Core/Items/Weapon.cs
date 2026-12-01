@@ -5,7 +5,7 @@ namespace Roguelike.Core.Items;
 
 public class Weapon(Cell type, Position position, int bonus) : Item(type, position)
 {
-    public static Weapon PickRandomWeapon(Position position)
+    public static Weapon CreateRandomWeapon(Position position)
     {
         return Random.Shared.Next(0, 3) switch
         {
