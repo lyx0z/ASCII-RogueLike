@@ -1,17 +1,21 @@
-﻿namespace Roguelike.Core;
+﻿namespace Roguelike.Core.Root;
 
 public class ActionLog
 {
     private const int MaxMessages = 5;
 
-    public List<string> Messages { get; } = [];
+    private readonly List<string> messages = [];
+
+    public IReadOnlyList<string> Messages => messages;
+
+    public void Clear() => messages.Clear();
 
     public void Add(string message)
     {
-        Messages.Add(message);
-        if (Messages.Count > MaxMessages)
+        messages.Add(message);
+        if (messages.Count > MaxMessages)
         {
-            Messages.RemoveAt(0);
+            messages.RemoveAt(0);
         }
     }
 }

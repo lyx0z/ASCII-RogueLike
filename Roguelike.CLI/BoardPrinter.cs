@@ -1,18 +1,13 @@
 ﻿using System.Text;
 using Roguelike.Core;
+using Roguelike.Core.Root;
+using Roguelike.Core.World;
 
 namespace Roguelike.CLI;
 
 public class BoardPrinter : IBoardPrinter
 {
-    public void Print(
-        Cell[,] board,
-        Player player,
-        Enemy enemy,
-        Item healingGourd,
-        ActionLog log,
-        Item weapon
-    )
+    public void Print(Cell[,] board, Player player, List<Entity> entities, ActionLog log)
     {
         Console.OutputEncoding = Encoding.UTF8;
         Console.Clear();
@@ -22,34 +17,20 @@ public class BoardPrinter : IBoardPrinter
         {
             for (var col = 0; col < board.GetLength(1); col++)
             {
-                var isHere = new Position(row, col);
+                var here = new Position(row, col);
+                var cell = board[row, col];
 
-                if (player.Position == isHere)
+                foreach (var entity in entities.Where(entity => entity.Position == here))
                 {
-                    Console.ForegroundColor = ConsoleColor.DarkRed;
-                    Console.Write(ChooseSymbol(Cell.Player));
-                    Console.ForegroundColor = ConsoleColor.White;
+                    cell = entity.Type;
                 }
-                else if (enemy.Position == isHere && !enemy.IsDead())
+                if (player.Position == here)
                 {
-                    Console.Write(ChooseSymbol(enemy.Name));
+                    cell = Cell.Player;
                 }
-                else if (healingGourd.Position == isHere && !healingGourd.PickedUp)
-                {
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.Write(ChooseSymbol(healingGourd.Type));
-                    Console.ForegroundColor = ConsoleColor.White;
-                }
-                else if (weapon.Position == isHere && !weapon.PickedUp)
-                {
-                    Console.ForegroundColor = ConsoleColor.DarkRed;
-                    Console.Write(ChooseSymbol(weapon.Type));
-                    Console.ForegroundColor = ConsoleColor.White;
-                }
-                else
-                {
-                    Console.Write(ChooseSymbol(board[row, col]));
-                }
+
+                Console.ForegroundColor = ChooseColor(cell);
+                Console.Write(ChooseSymbol(cell));
             }
 
             Console.WriteLine();
@@ -58,8 +39,9 @@ public class BoardPrinter : IBoardPrinter
         PrintLog(log);
     }
 
-    private static string ChooseSymbol(Cell cell) =>
-        cell switch
+    private static string ChooseSymbol(Cell cell)
+    {
+        var chosenCell = cell switch
         {
             Cell.Wall => "＃",
             Cell.Floor => "・",
@@ -71,6 +53,20 @@ public class BoardPrinter : IBoardPrinter
             Cell.Sai => "Ψ ",
             _ => "？",
         };
+        return chosenCell;
+    }
+
+    private static ConsoleColor ChooseColor(Cell cell)
+    {
+        var chosenColor = cell switch
+        {
+            Cell.Player => ConsoleColor.DarkRed,
+            Cell.HealingGourd => ConsoleColor.Green,
+            Cell.Katana or Cell.Naginata or Cell.Sai => ConsoleColor.Red,
+            _ => ConsoleColor.White,
+        };
+        return chosenColor;
+    }
 
     private static void PrintStats(Player player)
     {

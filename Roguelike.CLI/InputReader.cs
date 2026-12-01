@@ -1,6 +1,7 @@
-﻿namespace Roguelike.CLI;
+﻿using Roguelike.Core.Root;
+using Roguelike.Core.World;
 
-using Core;
+namespace Roguelike.CLI;
 
 public class ConsoleInputReader : IInputReader
 {

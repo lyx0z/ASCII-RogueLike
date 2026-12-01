@@ -1,18 +1,25 @@
-﻿namespace Roguelike.Core;
+﻿using System.Text;
+using Roguelike.Core.Entities;
+using Roguelike.Core.Items;
+using Roguelike.Core.World;
+
+namespace Roguelike.Core.Root;
 
 public class Game
 {
     private readonly IBoardPrinter boardPrinter;
     private readonly IInputReader inputReader;
-    private Player player;
-    private Board board;
-    private Enemy yurei;
+    private Player player = null!;
+    private Board board = null!;
+    private Enemy yurei = null!;
     private Direction direction;
     private bool running = true;
-    private Item item;
+    private HealingPotion potion = null!;
     private readonly Random random = new();
-    private ActionLog log;
-    private Item weapon;
+    private Weapon weapon = null!;
+    private List<Item> itemList = [];
+    private List<Entity> entities = [];
+    private readonly ActionLog log = new();
 
     public Game(IBoardPrinter boardPrinter, IInputReader inputReader)
     {
@@ -24,21 +31,23 @@ public class Game
     private void NewGame()
     {
         board = new Board();
+        itemList = [potion, weapon];
         player = new Player(PickFreeCell());
-        yurei = new Enemy(Cell.Yurei, PickFreeCell(), 11, 3);
+        yurei = new Enemy(Cell.Yurei, PickFreeCell(), 11, 4);
         direction = default;
-        item = new Item(Cell.HealingGourd, PickFreeCell());
-        log = new ActionLog();
-        weapon = PickRandomWeapon();
+        potion = new HealingPotion(PickFreeCell(), 10);
+        weapon = Weapon.CreateRandomWeapon(PickFreeCell());
+        log.Clear();
+        entities = [weapon, yurei, potion];
     }
 
     public void Start()
     {
         while (running)
         {
-            boardPrinter.Print(board.board, player, yurei, item, log, weapon);
+            boardPrinter.Print(board.board, player, entities, log);
 
-            if (player.Hp <= 0)
+            if (player.IsDead)
             {
                 GameOver();
                 continue;
@@ -47,19 +56,12 @@ public class Game
             direction = inputReader.ReadDirection(direction);
             var nextPosition = player.NextPos(direction);
 
-            if (!yurei.IsDead() && nextPosition == yurei.Position)
+            if (!yurei.IsDead && nextPosition == yurei.Position)
             {
-                yurei.TakeDamage(player.Attack);
-                log.Add($"You hit the Yurei for {player.Attack} damage");
-
-                if (yurei.IsDead())
+                Fight();
+                if (yurei.IsDead)
                 {
-                    log.Add("You defeated the Yurei!");
-                }
-                else
-                {
-                    player.TakeDamage(yurei.Attack);
-                    log.Add($"The Yurei hits you for {yurei.Attack} damage");
+                    entities.Remove(yurei);
                 }
             }
             else if (board.board[nextPosition.Row, nextPosition.Col] != Cell.Wall)
@@ -67,26 +69,7 @@ public class Game
                 player.MoveTo(direction);
             }
 
-            if (!item.PickedUp && player.Position == item.Position)
-            {
-                item.PickUp();
-                player.Heal(Item.Healing);
-                log.Add($"You drink the gourd and heal up to {player.Hp} HP");
-            }
-
-            if (!weapon.PickedUp && player.Position == weapon.Position)
-            {
-                weapon.PickUp();
-                var bonus = weapon.Type switch
-                {
-                    Cell.Katana => 4,
-                    Cell.Naginata => 6,
-                    Cell.Sai => 2,
-                    _ => 0,
-                };
-                player.AddAttack(bonus);
-                log.Add($"You picked up a {weapon.Type}!");
-            }
+            PickUpItem();
         }
     }
 
@@ -112,7 +95,8 @@ public class Game
             var pos = new Position(row, col);
             var isTaken =
                 (player != null && pos == player.Position)
-                || (yurei != null && pos == yurei.Position);
+                || (yurei != null && pos == yurei.Position)
+                || itemList.Any(i => i.Position == pos);
 
             if (board.board[row, col] == Cell.Floor && !isTaken)
             {
@@ -122,11 +106,31 @@ public class Game
         return validPositions[random.Next(validPositions.Count)];
     }
 
-    private Item PickRandomWeapon() =>
-        random.Next(3) switch
+    private void PickUpItem()
+    {
+        var item = itemList.SingleOrDefault(i => i.Position == player.Position);
+        if (item == null)
         {
-            0 => new Item(Cell.Naginata, PickFreeCell()),
-            1 => new Item(Cell.Sai, PickFreeCell()),
-            _ => new Item(Cell.Katana, PickFreeCell()),
-        };
+            return;
+        }
+        item.PickUp(player, log);
+        itemList.Remove(item);
+        entities.Remove(item);
+    }
+
+    private void Fight()
+    {
+        player.DealDamage(yurei);
+        log.Add($"You hit the Yurei for {player.Attack} damage");
+
+        if (yurei.IsDead)
+        {
+            log.Add("You defeated the Yurei!");
+        }
+        else
+        {
+            yurei.DealDamage(player);
+            log.Add($"The Yurei hits you for {yurei.Attack} damage");
+        }
+    }
 }

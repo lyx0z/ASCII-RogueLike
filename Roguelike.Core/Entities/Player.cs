@@ -1,12 +1,11 @@
-﻿namespace Roguelike.Core;
+﻿using Roguelike.Core.World;
 
-public class Player(Position startPosition)
+namespace Roguelike.Core;
+
+public class Player(Position startPosition) : Character(Cell.Player, startPosition, MaxHp, BaseAttack)
 {
-    public Position Position { get; private set; } = startPosition;
     private const int MaxHp = 30;
-
-    public int Hp { get; private set; } = MaxHp;
-    public int Attack { get; private set; } = 5;
+    private const int BaseAttack = 5;
 
     public Position NextPos(Direction direction) =>
         direction switch
@@ -26,11 +25,6 @@ public class Player(Position startPosition)
     public void AddAttack(int amount)
     {
         Attack += amount;
-    }
-
-    public void TakeDamage(int amount)
-    {
-        Hp -= amount;
     }
 
     public void Heal(int amount)
